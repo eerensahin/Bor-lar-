@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ödeme ve Borç Takibi</title>
+<style>
+:root{--bg:#f3f5f2;--surface:#ffffff;--ink:#1b2b27;--muted:#64746f;--line:#dfe6e2;--accent:#1f6f5c;--accent-ink:#ffffff;--warn:#b4442f;--ok:#1f6f5c;--bar:#e3ebe7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a18;--surface:#1b2623;--ink:#e8efec;--muted:#93a59f;--line:#2b3a36;--accent:#4fb89c;--accent-ink:#0c1a16;--warn:#ef8a74;--ok:#4fb89c;--bar:#2b3a36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a18;--surface:#1b2623;--ink:#e8efec;--muted:#93a59f;--line:#2b3a36;--accent:#4fb89c;--accent-ink:#0c1a16;--warn:#ef8a74;--ok:#4fb89c;--bar:#2b3a36;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:16px;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:12px 14px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top h1{font-size:20px;margin:0;font-weight:700}
+.mon{display:flex;align-items:center;gap:6px}
+.mon button{width:36px;height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-size:18px;cursor:pointer}
+.mon span{min-width:110px;text-align:center;font-weight:600}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.box small{color:var(--muted);display:block;font-size:12.5px}
+.box b{font-size:19px}
+.box.big{grid-column:1/-1;background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.box.big small{color:inherit;opacity:.85}
+.box.big b{font-size:26px}
+.prog{height:6px;background:var(--bar);border-radius:3px;margin-top:8px;overflow:hidden}
+.box.big .prog{background:rgba(255,255,255,.3)}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.box.big .prog i{background:var(--accent-ink)}
+h2{font-size:15px;margin:18px 0 8px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--accent-ink);cursor:pointer;font-size:16px;line-height:1}
+.row.done .chk{background:var(--ok);border-color:var(--ok)}
+.row.done .nm{text-decoration:line-through;color:var(--muted)}
+.info{flex:1;min-width:0}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.sub{font-size:12.5px;color:var(--muted)}
+.amt{font-weight:700;white-space:nowrap}
+.del{flex:none;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;padding:6px 4px}
+.del.sure{color:var(--warn);font-weight:700}
+.late .sub .d{color:var(--warn);font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:12px}
+form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:12.5px;color:var(--muted);display:grid;gap:3px}
+input,select{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.add{font:inherit;font-weight:700;padding:11px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.msg{color:var(--warn);font-size:13px;min-height:1em}
+.foot{margin-top:16px;display:flex;gap:8px}
+.foot button{flex:1;font:inherit;font-size:13px;padding:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}
+textarea{width:100%;height:90px;font:12px monospace;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px;margin-top:8px}
+.inc{margin-bottom:14px}.ord{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.ord div{padding:5px 0}.ord .tip{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}.bad{color:var(--warn);font-weight:600}
+[hidden]{display:none!important}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;padding:8px 0 7px;display:grid;justify-items:center;gap:2px;cursor:pointer}
+nav button.on{color:var(--accent);font-weight:700}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sum .sub{grid-column:1/-1;margin:-4px 2px 6px}
+.pe{display:flex;gap:6px;margin:-4px 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.pe input{flex:1;min-width:0}.pe button{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1 id="ttl">Ödemeler</h1>
+    <div class="mon"><button id="prev" aria-label="Önceki ay">‹</button><span id="mlabel"></span><button id="next" aria-label="Sonraki ay">›</button></div>
+  </div>
+  <div class="sum t-home" id="sum"></div>
+  <div id="isum" class="sum t-inc"></div>
+  <div id="icats" class="sub t-inc" style="margin:-4px 2px 10px"></div>
+  <div id="ilist" class="t-inc"></div>
+  <form id="fi" class="t-inc" style="margin-top:10px">
+    <div class="sub" id="imon"></div>
+    <div class="two">
+      <label>Kategori / kaynak<input id="icat" list="cats" maxlength="30" placeholder="Maaş, Mesai, Ek iş…"></label>
+      <label>Gün (1-31)<input id="iday" type="number" min="1" max="31" inputmode="numeric" placeholder="15"></label>
+    </div>
+    <label>Tutar (₺)<input id="iamt" type="number" min="0" step="any" inputmode="decimal" placeholder="8000"></label>
+    <datalist id="cats"><option value="Maaş"><option value="Mesai"><option value="Prim"><option value="Ek iş"><option value="Kira geliri"><option value="Diğer"></datalist>
+    <div class="msg" id="imsg"></div>
+    <button class="add" type="submit">Geliri ekle</button>
+  </form>
+  <div id="dsum" class="t-debt" style="margin-bottom:12px"></div>
+  <div class="box inc t-debt"><label>Tahmini aylık gelir (₺) · gelir kaydı yoksa kullanılır<input id="inc" type="number" min="0" step="any" inputmode="decimal" placeholder="Örn. 40000"></label><div id="ratio" class="sub" style="margin-top:6px"></div></div>
+  
+  <div id="list" class="t-home"></div>
+  <h2 class="t-debt">Borç kapatma sırası</h2>
+  <div id="order" class="t-debt"></div>
+
+  
+  <form id="f" class="t-add">
+    <div class="two">
+      <label>Tür
+        <select id="type"><option value="bill">Sabit ödeme (fatura, kira, abonelik)</option><option value="debt">Borç / taksit (azalır)</option><option value="once">Tek seferlik (sadece seçilen ay)</option></select>
+      </label>
+      <label>Ödeme günü (1-31)<input id="day" type="number" min="1" max="31" inputmode="numeric" placeholder="15"></label>
+    </div>
+    <label id="monwrap" hidden>Hangi ay<input id="omon" type="month"></label>
+    <label>Adı<input id="name" type="text" list="onames" maxlength="40" placeholder="Örn. Kredi kartı, İnternet"></label>
+    <datalist id="onames"></datalist>
+    <div class="two">
+      <label>Tutar (₺)<input id="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="2500"></label>
+      <label id="remwrap" hidden>Kalan toplam borç (₺)<input id="rem" type="number" min="0" step="any" inputmode="decimal" placeholder="30000"></label>
+      <label id="ratewrap" hidden>Aylık faiz % (biliyorsan)<input id="rate" type="number" min="0" step="any" inputmode="decimal" placeholder="4.5"></label>
+    </div>
+    <div class="msg" id="msg"></div>
+    <button class="add" type="submit">Ekle</button>
+  </form>
+
+  <div class="foot t-set">
+    <button id="exp" type="button">Yedeği göster</button>
+    <button id="imp" type="button">Yedeği yükle</button>
+    <button id="seed" type="button">Ödedimmi planını yükle</button>
+  </div>
+  <div id="bk" hidden>
+    <textarea id="ta" spellcheck="false"></textarea>
+    <div class="foot"><button id="apply" type="button">Yedeği uygula</button></div>
+  </div>
+</main>
+<nav>
+  <button data-t="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Ödemeler</button>
+  <button data-t="inc"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Gelir</button>
+  <button data-t="debt"><svg viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/></svg>Borçlar</button>
+  <button data-t="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ekle</button>
+  <button data-t="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ayarlar</button>
+</nav>
+<script>
+(function(){
+var KEY='odeme-takip-v1',S={items:[],paid:{}},cur=new Date(),delId=null,partId=null;
+cur.setDate(1);
+try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&p.items)S=p;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function mk(){return cur.getFullYear()+'-'+String(cur.getMonth()+1).padStart(2,'0');}
+function fmt(n){return Math.round(n).toLocaleString('tr-TR')+' ₺';}
+function $(id){return document.getElementById(id);}
+function paidMap(){if(!S.paid[mk()])S.paid[mk()]={};return S.paid[mk()];}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function pk(i,k){return S.paid[k]&&S.paid[k][i.id]!==undefined;}
+function getPP(id){return (S.pp&&S.pp[mk()]&&S.pp[mk()][id])||null;}
+function clearPP(id){if(S.pp&&S.pp[mk()])delete S.pp[mk()][id];}
+function ppa(id){var p=getPP(id);return p?p.a:0;}
+function addPart(id){
+  var it=S.items.filter(function(x){return x.id===id;})[0],v=parseFloat($('pin').value),vw=mkView().filter(function(x){return x.id===id;})[0];
+  if(!it||!vw||!(v>0))return;
+  var A=vw.amount,pr=getPP(id)||{a:0,r:0},x=Math.min(v,Math.max(A-pr.a,0));
+  if(x<=0)return;
+  var r=0;if(it.type==='debt'&&!it.sched){r=Math.min(x,it.rem);it.rem-=r;}
+  if(!S.pp)S.pp={};if(!S.pp[mk()])S.pp[mk()]={};
+  var np={a:pr.a+x,r:pr.r+r};
+  if(np.a>=A){paidMap()[id]=np.r;delete S.pp[mk()][id];}else S.pp[mk()][id]=np;
+  partId=null;save();render();
+}
+function resetPart(id){
+  var it=S.items.filter(function(x){return x.id===id;})[0],pr=getPP(id);
+  if(!pr)return;if(it&&it.type==='debt'&&!it.sched)it.rem+=pr.r;
+  clearPP(id);partId=null;save();render();
+}
+function mkView(){return S.items.map(function(i){if(!i.sched)return i;var c=Object.assign({},i),e=i.sched[mk()],rem=0,tot=0,n=0,last='';
+  Object.keys(i.sched).sort().forEach(function(k){var a=i.sched[k][0];tot+=a;if(!pk(i,k)){var pp=S.pp&&S.pp[k]&&S.pp[k][i.id];rem+=a-(pp?pp.a:0);n++;last=k;}});
+  c.amount=e?e[0]:0;c.day=e?e[1]:1;c.hide=!e;c.rem=rem;c.total=tot;
+  c.etaS=n?n+' taksit kaldı, son '+AY[+last.slice(5)-1]+' '+last.slice(0,4):'bitti';return c;});}
+function seed(){
+  function rg(y,m,y2,m2){var o=[];while(y<y2||(y===y2&&m<=m2)){o.push(y+'-'+(m<10?'0':'')+m);if(++m>12){m=1;y++;}}return o;}
+  function sc(l,a,d,o){o=o||{};l.forEach(function(k){o[k]=[a,d];});return o;}
+  var iy=sc(rg(2026,11,2027,1),10000,1);iy['2027-02']=[10000,20];sc(rg(2027,3,2028,8),30000,20,iy);
+  var L=[
+    {id:'od-omer',name:'Ömer Ek Hesap',sched:sc(rg(2026,11,2027,5),12904,1)},
+    {id:'od-onkk',name:'On kredi kartı',sched:sc(rg(2026,11,2026,11),3286,1)},
+    {id:'od-iyi',name:'İyi Finans',sched:iy},
+    {id:'od-onmobil',name:'On mobil kredi',sched:sc(rg(2026,11,2027,6),17600,2)},
+    {id:'od-akbank',name:'Akbank Kk',sched:sc(rg(2026,11,2026,11),14866,2,{'2026-12':[10950,2],'2027-01':[10950,2]})}
+  ];
+  L.forEach(function(x){if(S.items.some(function(i){return i.id===x.id;}))return;x.type='debt';x.amount=0;x.day=1;x.rate=0;S.items.push(x);
+    if(!S.paid['2026-11'])S.paid['2026-11']={};S.paid['2026-11'][x.id]=0;});
+  S.seeded=true;save();
+}
+function nper(i){var r=(i.rate||0)/100;if(i.rem<=0)return 0;if(r>0){var x=1-i.rem*r/i.amount;if(x<=0)return Infinity;return Math.ceil(-Math.log(x)/Math.log(1+r));}return Math.ceil(i.rem/i.amount);}
+function eta(i){if(i.etaS)return i.etaS;var n=nper(i);if(n===0)return 'bitti';if(n===Infinity)return 'taksit faizi karşılamıyor';var t=new Date(),d=new Date(t.getFullYear(),t.getMonth()+n,1);return '~'+n+' ay kaldı ('+AY[d.getMonth()]+' '+d.getFullYear()+')';}
+function render(){
+  $('mlabel').textContent=AY[cur.getMonth()]+' '+cur.getFullYear();
+  var view=mkView(),pm=paidMap(),now=new Date(),isCur=(now.getFullYear()===cur.getFullYear()&&now.getMonth()===cur.getMonth());
+  var items=view.filter(function(i){if(i.sched)return !i.hide;return i.type==='bill'||i.rem>0||pm[i.id]!==undefined;})
+    .sort(function(a,b){return a.day-b.day;});
+  var total=0,paid=0;
+  items.forEach(function(i){total+=i.amount;paid+=(pm[i.id]!==undefined)?i.amount:ppa(i.id);});
+  var debt=view.filter(function(i){return i.type==='debt';}).reduce(function(s,i){return s+i.rem;},0);
+  var pct=total?Math.round(paid/total*100):0;
+  $('sum').innerHTML='<div class="box big"><small>Bu ay kalan ödeme</small><b>'+fmt(total-paid)+'</b><div class="prog"><i style="width:'+pct+'%"></i></div></div>'+
+    '<div class="sub">Ödenen '+fmt(paid)+' · toplam '+fmt(total)+'</div>';$('dsum').innerHTML=
+    '<div class="box"><small>Toplam kalan borç</small><b>'+fmt(debt)+'</b></div>';
+  var h='';
+  if(!items.length)h='<div class="empty">Henüz kayıt yok. Aşağıdan ilk ödemeni veya borcunu ekle.</div>';
+  items.forEach(function(i){
+    var done=pm[i.id]!==undefined,late=isCur&&!done&&i.day<now.getDate();
+    var sub='Her ayın '+i.day+'. günü',pa=done?i.amount:ppa(i.id);if(pa>0&&!done)sub='Ödenen '+fmt(pa)+' · bu ay kalan '+fmt(i.amount-pa)+' · '+sub;
+    if(late)sub='<span class="d">Gecikti</span> · '+sub;
+    if(i.type==='debt'){
+      var tot=i.total||i.rem||1,pp=Math.max(0,Math.min(100,Math.round((tot-i.rem)/tot*100)));
+      sub+=' · Kalan borç '+fmt(i.rem)+(i.rate?' · %'+i.rate+'/ay':'')+' · '+eta(i)+'<div class="prog"><i style="width:'+pp+'%"></i></div>';
+    }
+    h+='<div class="row'+(done?' done':'')+(late?' late':'')+'"><button class="chk" data-t="'+i.id+'" aria-label="Ödendi olarak işaretle">'+(done?'✓':(pa>0?'½':''))+'</button>'+
+      '<div class="info"><div class="nm">'+esc(i.name)+'</div><div class="sub">'+sub+'</div></div>'+
+      '<div class="amt">'+fmt(i.amount)+'</div>'+
+      (done?'':'<button class="del" data-p="'+i.id+'">Kısmi</button>')+'<button class="del'+(delId===i.id?' sure':'')+'" data-d="'+i.id+'">'+(delId===i.id?'Sil?':(i.sched?'Ayı sil':'Sil'))+'</button></div>'+(partId===i.id?'<div class="pe"><input id="pin" type="number" min="0" step="any" inputmode="decimal" placeholder="Ödenen tutar"><button data-pa="'+i.id+'">Ekle</button>'+(pa>0?'<button data-pr="'+i.id+'">Kısmiyi sil</button>':'')+'</div>':'');
+  });
+  $('list').innerHTML=h;
+  var itot0=0;(S.inc||[]).forEach(function(x){if(x.m===mk())itot0+=x.amount;});var inc=itot0||S.income||0,rt=$('ratio');
+  if(inc>0){var pr=Math.round(total/inc*100),dsum=0;items.forEach(function(i){if(i.type==='debt')dsum+=i.amount;});var dr=Math.round(dsum/inc*100);rt.innerHTML='Bu ayki ödemeler gelirinin <b class="'+(pr>40?'bad':'')+'">%'+pr+'</b> kadarı; borç taksitleri <b class="'+(dr>40?'bad':'')+'">%'+dr+'</b>. '+(pr>40?'%40 üstü yüksek sayılır. ':'')+'Ödemeler sonrası kalan: '+fmt(inc-total);}
+  else rt.textContent='Gelirini girersen ödemelerin oranını hesaplarım.';
+  var ds=view.filter(function(i){return i.type==='debt'&&i.rem>0;}).sort(function(a,b){return (b.rate||0)-(a.rate||0)||a.rem-b.rem;});
+  var oh='';
+  if(!ds.length){oh='<div class="empty">Kapatılacak borç yok.</div>';}
+  else{oh='<div class="ord">';ds.forEach(function(i,k){oh+='<div>'+(k+1)+'. <b>'+esc(i.name)+'</b> · '+(i.rate?'%'+i.rate+'/ay · ':'')+'kalan '+fmt(i.rem)+'</div>';});oh+='<div class="tip">Hepsinin taksitini aksatmadan öde; artan parayı sıradaki ilk borca ver. Faiz girilmemişse küçük bakiye önce kapanır.</div></div>';}
+  $('order').innerHTML=oh;
+  var ie=(S.inc||[]).filter(function(x){return x.m===mk();}).sort(function(a,b){return a.day-b.day;}),itot=0,cs={};
+  ie.forEach(function(x){itot+=x.amount;cs[x.name]=(cs[x.name]||0)+x.amount;});
+  $('isum').innerHTML='<div class="box big"><small>Bu ay gelen toplam</small><b>'+fmt(itot)+'</b></div><div class="box"><small>Bu ay ödemeler</small><b>'+fmt(total)+'</b></div><div class="box"><small>Gelir - ödeme</small><b class="'+(itot-total<0?'bad':'')+'">'+fmt(itot-total)+'</b></div>';
+  $('icats').textContent=Object.keys(cs).map(function(k){return k+' '+fmt(cs[k]);}).join(' · ');
+  $('imon').textContent=AY[cur.getMonth()]+' '+cur.getFullYear()+' ayına eklenir';
+  var ih='';
+  if(!ie.length)ih='<div class="empty">Bu ay için gelir kaydı yok.</div>';
+  ie.forEach(function(x){ih+='<div class="row"><div class="info"><div class="nm">'+esc(x.name)+'</div><div class="sub">'+(x.note?esc(x.note)+' · ':'')+'Ayın '+x.day+'. günü</div></div><div class="amt">'+fmt(x.amount)+'</div><button class="del'+(delId===x.id?' sure':'')+'" data-di="'+x.id+'">'+(delId===x.id?'Sil?':'Sil')+'</button></div>';});
+  $('ilist').innerHTML=ih;
+  $('onames').innerHTML=S.items.filter(function(x){return x.sched;}).map(function(x){return '<option value="'+esc(x.name)+'">';}).join('');
+}
+
+$('list').addEventListener('click',function(e){
+  var t=e.target.getAttribute('data-t'),d=e.target.getAttribute('data-d');
+  var xp=e.target.getAttribute('data-p'),xa=e.target.getAttribute('data-pa'),xr=e.target.getAttribute('data-pr');
+  if(xp){partId=(partId===xp?null:xp);render();return;}
+  if(xa){addPart(xa);return;}
+  if(xr){resetPart(xr);return;}
+  if(t){
+    var it=S.items.filter(function(x){return x.id===t;})[0],pm=paidMap();
+    if(!it)return;
+    if(pm[t]!==undefined){ if(it.type==='debt'&&!it.sched)it.rem+=pm[t]; delete pm[t]; }
+    else{ var ap=0; var pr=getPP(t);if(it.type==='debt'&&!it.sched){ap=Math.min(Math.max(it.amount-(pr?pr.a:0),0),it.rem);it.rem-=ap;ap+=pr?pr.r:0;} pm[t]=ap;clearPP(t); }
+    save();render();
+  }else if(d){
+    if(delId===d){var di=S.items.filter(function(x){return x.id===d;})[0];
+      if(di&&di.sched){var mm=mk();delete di.sched[mm];if(S.paid[mm])delete S.paid[mm][d];if(S.pp&&S.pp[mm])delete S.pp[mm][d];if(!Object.keys(di.sched).length)S.items=S.items.filter(function(x){return x.id!==d;});}
+      else{S.items=S.items.filter(function(x){return x.id!==d;});for(var k in S.paid)delete S.paid[k][d];}
+      delId=null;save();}
+    else delId=d;
+    render();
+  }
+});
+$('prev').onclick=function(){cur.setMonth(cur.getMonth()-1);delId=null;render();};
+$('next').onclick=function(){cur.setMonth(cur.getMonth()+1);delId=null;render();};
+$('type').onchange=function(){$('remwrap').hidden=this.value!=='debt';$('ratewrap').hidden=this.value!=='debt';$('monwrap').hidden=this.value!=='once';if(this.value==='once'&&!$('omon').value)$('omon').value=mk();};
+$('f').onsubmit=function(e){
+  e.preventDefault();
+  var type=$('type').value,name=$('name').value.trim(),amount=parseFloat($('amount').value),day=parseInt($('day').value,10),rem=parseFloat($('rem').value);
+  var m=$('msg');
+  if(!name||!(amount>0)||!(day>=1&&day<=31)){m.textContent='Ad, tutar ve gün (1-31) gerekli.';return;}
+  if(type==='once'){var om=$('omon').value;if(!/^\d{4}-\d{2}$/.test(om)){m.textContent='Ay seçilmeli.';return;}
+    var ex=S.items.filter(function(x){return x.sched&&x.name.toLowerCase()===name.toLowerCase();})[0];
+    if(ex){ex.sched[om]=[amount,day];}else{var so={};so[om]=[amount,day];S.items.push({id:'i'+Date.now(),type:'debt',name:name,amount:0,day:1,rate:0,sched:so});}
+    save();m.textContent='';$('name').value='';$('amount').value='';$('day').value='';$('omon').value='';
+    cur=new Date(+om.slice(0,4),+om.slice(5)-1,1);tab('home');render();return;}
+  if(type==='debt'&&!(rem>0)){m.textContent='Borç için kalan toplam tutarı gir.';return;}
+  var it={id:'i'+Date.now(),type:type,name:name,amount:amount,day:day};
+  if(type==='debt'){it.rem=rem;it.total=rem;it.rate=parseFloat($('rate').value)||0;}
+  S.items.push(it);save();m.textContent='';
+  $('name').value='';$('amount').value='';$('day').value='';$('rem').value='';$('rate').value='';tab('home');
+  render();
+};
+$('exp').onclick=function(){$('bk').hidden=false;$('ta').value=JSON.stringify(S);$('ta').select();};
+$('imp').onclick=function(){$('bk').hidden=false;$('ta').value='';$('ta').focus();};
+$('apply').onclick=function(){
+  try{var p=JSON.parse($('ta').value);if(!p||!Array.isArray(p.items))throw 0;S={items:p.items,paid:p.paid||{},income:p.income||0,inc:p.inc||[],pp:p.pp||{},seeded:true};$('inc').value=S.income||'';save();render();$('bk').hidden=true;}
+  catch(x){$('msg').textContent='Yedek okunamadı; metni eksiksiz yapıştır.';}
+};
+function tab(n){['home','inc','debt','add','set'].forEach(function(k){Array.prototype.forEach.call(document.querySelectorAll('.t-'+k),function(e){e.hidden=(k!==n);});});$('bk').hidden=true;if(n==='add'&&$('type').value==='once'&&!$('omon').value)$('omon').value=mk();document.querySelector('.mon').hidden=(n!=='home'&&n!=='inc');$('ttl').textContent={home:'Ödemeler',inc:'Gelir',debt:'Borçlar',add:'Yeni ekle',set:'Ayarlar'}[n];Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===n);});window.scrollTo(0,0);}
+Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){delId=null;tab(b.getAttribute('data-t'));};});
+tab('home');
+if(!S.seeded)seed();
+$('ilist').addEventListener('click',function(e){var d=e.target.getAttribute('data-di');if(!d)return;if(delId===d){S.inc=(S.inc||[]).filter(function(x){return x.id!==d;});delId=null;save();}else delId=d;render();});
+$('fi').onsubmit=function(e){e.preventDefault();var n=$('icat').value.trim(),a=parseFloat($('iamt').value),d=parseInt($('iday').value,10)||1,m=$('imsg');
+  if(!n||!(a>0)){m.textContent='Kategori ve tutar gerekli.';return;}
+  if(!S.inc)S.inc=[];S.inc.push({id:'g'+Date.now(),m:mk(),name:n,amount:a,day:Math.min(Math.max(d,1),31)});save();m.textContent='';
+  $('icat').value='';$('iamt').value='';$('iday').value='';render();};
+$('seed').onclick=function(){seed();render();};
+if(S.income)$('inc').value=S.income;
+$('inc').oninput=function(){S.income=parseFloat(this.value)||0;save();render();};
+render();
+})();
+</script>
+</body>
+</html>
